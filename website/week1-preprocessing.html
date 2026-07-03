@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Preprocessing — Rain Prediction in Australia</title>
+    <meta name="description" content="Step-by-step data preprocessing: handling missing values, encoding categoricals, median imputation, train-test splitting, and feature scaling.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo"><span class="logo-icon">🌧️</span><span class="logo-text">RainPredict<span class="logo-accent">AU</span></span></a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="week1-overview.html" class="nav-link">Week 1</a></li>
+                <li><a href="week1-dataset.html" class="nav-link">Dataset</a></li>
+                <li><a href="week1-eda.html" class="nav-link">EDA</a></li>
+                <li><a href="week1-preprocessing.html" class="nav-link active">Preprocessing</a></li>
+                <li><a href="week1-models.html" class="nav-link">Models</a></li>
+                <li><a href="week1-results.html" class="nav-link">Results</a></li>
+                <li><a href="glossary.html" class="nav-link">Glossary</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Page Hero -->
+    <header class="page-hero">
+        <div class="container">
+            <span class="section-tag">Week 1 — Step 5</span>
+            <h1 class="section-title">Data Preprocessing</h1>
+            <p class="section-desc">Cleaning, transforming, and preparing raw weather data so our ML models can learn from it. This is where 80% of a data scientist's time is spent!</p>
+        </div>
+    </header>
+
+    <!-- Why Preprocessing -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Why It Matters</span>
+                <h2 class="section-title">Why Do We Need Preprocessing?</h2>
+            </div>
+            <div class="callout callout-info">
+                <div class="callout-title">💡 Think of it this way...</div>
+                <p>Imagine giving a recipe to someone, but half the ingredients are missing, some are in foreign languages, and the measurements use different units. They can't cook anything useful! <strong>Preprocessing</strong> is like translating the recipe, filling in missing ingredients with reasonable substitutes, and converting everything to the same measurement system.</p>
+            </div>
+            <div class="info-cards">
+                <div class="info-card">
+                    <div class="card-icon">🕳️</div>
+                    <h3>Missing Values</h3>
+                    <p>Our dataset has columns with up to <strong>48% missing data</strong>. ML models can't process empty cells — we need to either drop or fill them.</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon">🔤</div>
+                    <h3>Categorical Data</h3>
+                    <p>Wind directions like "NNW" or "WSW" are text strings. Models need <strong>numbers</strong>. We convert them using LabelEncoder.</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon">📏</div>
+                    <h3>Different Scales</h3>
+                    <p>Pressure values are ~1015, rainfall is ~2. Without scaling, features with larger numbers would <strong>dominate</strong> the model unfairly.</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon">⚖️</div>
+                    <h3>Fair Evaluation</h3>
+                    <p>We need separate train and test sets to honestly evaluate our model on data it has <strong>never seen before</strong>.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step 1: Drop High-Missing Columns -->
+    <section class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Preprocessing Step 1</span>
+                <h2 class="section-title">Drop High-Missing Columns</h2>
+                <p class="section-desc">Remove columns where more than 40% of the values are missing — imputing that much data would be unreliable.</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span>Python — Column Removal</span>
+                    <button class="code-block-copy">Copy</button>
+                </div>
+                <pre><code><span class="code-comment"># Set threshold: drop columns with > 40% missing</span>
+threshold = <span class="code-number">0.4</span>
+cols_to_drop = [col <span class="code-keyword">for</span> col <span class="code-keyword">in</span> df.columns
+                <span class="code-keyword">if</span> df[col].<span class="code-function">isnull</span>().<span class="code-function">mean</span>() > threshold]
+
+<span class="code-function">print</span>(<span class="code-string">f"Columns dropped (>40% missing): {cols_to_drop}"</span>)
+df = df.<span class="code-function">drop</span>(columns=cols_to_drop)
+
+<span class="code-comment"># Also drop Date and Location (metadata, not weather features)</span>
+df = df.<span class="code-function">drop</span>(columns=[<span class="code-string">'Date'</span>, <span class="code-string">'Location'</span>], errors=<span class="code-string">'ignore'</span>)
+
+<span class="code-comment"># Remove rows where the target itself is missing</span>
+df = df.<span class="code-function">dropna</span>(subset=[<span class="code-string">'RainTomorrow'</span>])</code></pre>
+            </div>
+
+            <h3 style="margin-bottom: 16px;">Columns Removed:</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-name">Evaporation</div>
+                    <div class="metric-value" style="color: var(--accent-red);">43.17%</div>
+                    <div class="metric-desc">missing values</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Sunshine</div>
+                    <div class="metric-value" style="color: var(--accent-red);">48.01%</div>
+                    <div class="metric-desc">missing values</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Cloud9am</div>
+                    <div class="metric-value" style="color: var(--accent-orange);">38.42%</div>
+                    <div class="metric-desc">missing values</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Cloud3pm</div>
+                    <div class="metric-value" style="color: var(--accent-red);">40.81%</div>
+                    <div class="metric-desc">missing values</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Date</div>
+                    <div class="metric-value" style="color: var(--accent-orange);">📅</div>
+                    <div class="metric-desc">temporal metadata</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-name">Location</div>
+                    <div class="metric-value" style="color: var(--accent-orange);">📍</div>
+                    <div class="metric-desc">high cardinality metadata</div>
+                </div>
+            </div>
+
+            <div class="callout callout-warning" style="margin-top: 24px;">
+                <div class="callout-title">⚠️ Why 40% threshold?</div>
+                <p>If a column is missing 40%+ of its values, imputing would mean we're <strong>guessing almost half the data</strong>. This introduces artificial patterns that could mislead the model. It's safer to drop these columns entirely.</p>
+            </div>
+
+            <div class="note-box" style="margin-top: 16px;">
+                <strong>Result:</strong> Original shape (145,460 × 23) → After dropping: <strong>(142,193 × 18)</strong>. We removed 6 columns and 3,267 rows (missing target values).
+            </div>
+        </div>
+    </section>
+
+    <!-- Step 2: Encode Categoricals -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Preprocessing Step 2</span>
+                <h2 class="section-title">Encode Categorical Features</h2>
+                <p class="section-desc">Convert text labels like "NNW", "Yes", "No" into numbers that ML algorithms can process.</p>
+            </div>
+
+            <div class="two-col">
+                <div>
+                    <h3>Before Encoding:</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead><tr><th>Column</th><th>Example Values</th><th>Type</th></tr></thead>
+                            <tbody>
+                                <tr><td>WindGustDir</td><td>"W", "NNW", "SE"</td><td>Text</td></tr>
+                                <tr><td>WindDir9am</td><td>"N", "SW", "ENE"</td><td>Text</td></tr>
+                                <tr><td>WindDir3pm</td><td>"WNW", "E", "S"</td><td>Text</td></tr>
+                                <tr><td>RainToday</td><td>"Yes", "No"</td><td>Text</td></tr>
+                                <tr><td>RainTomorrow</td><td>"Yes", "No"</td><td>Text</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3>After Encoding:</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead><tr><th>Column</th><th>Encoded Values</th><th>Type</th></tr></thead>
+                            <tbody>
+                                <tr><td>WindGustDir</td><td>0, 1, 2, ... 16</td><td>Integer</td></tr>
+                                <tr><td>WindDir9am</td><td>0, 1, 2, ... 16</td><td>Integer</td></tr>
+                                <tr><td>WindDir3pm</td><td>0, 1, 2, ... 16</td><td>Integer</td></tr>
+                                <tr><td>RainToday</td><td>0 (No), 1 (Yes)</td><td>Integer</td></tr>
+                                <tr><td>RainTomorrow</td><td>0 (No), 1 (Yes)</td><td>Integer</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-block" style="margin-top: 24px;">
+                <div class="code-block-header">
+                    <span>Python — LabelEncoder</span>
+                    <button class="code-block-copy">Copy</button>
+                </div>
+                <pre><code><span class="code-keyword">from</span> sklearn.preprocessing <span class="code-keyword">import</span> LabelEncoder
+
+<span class="code-comment"># Find all text/categorical columns</span>
+cat_cols = df.<span class="code-function">select_dtypes</span>(include=[<span class="code-string">'object'</span>]).columns.<span class="code-function">tolist</span>()
+
+le = <span class="code-function">LabelEncoder</span>()
+<span class="code-keyword">for</span> col <span class="code-keyword">in</span> cat_cols:
+    <span class="code-comment"># Fill missing categorical values with 'Unknown'</span>
+    df[col] = df[col].<span class="code-function">fillna</span>(<span class="code-string">'Unknown'</span>)
+    <span class="code-comment"># Convert text → numbers</span>
+    df[col] = le.<span class="code-function">fit_transform</span>(df[col])</code></pre>
+            </div>
+
+            <div class="callout callout-info">
+                <div class="callout-title">📝 What is LabelEncoder?</div>
+                <p><strong>LabelEncoder</strong> assigns a unique integer to each unique text value in a column. For example: "N"→0, "NE"→1, "NNE"→2, etc. Missing categorical values are first filled with the string "Unknown" so they get their own encoding instead of causing errors.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step 3: Impute Numerical Missing Values -->
+    <section class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Preprocessing Step 3</span>
+                <h2 class="section-title">Impute Numerical Missing Values</h2>
+                <p class="section-desc">Fill remaining empty numerical cells with the median value of each column.</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span>Python — Median Imputation</span>
+                    <button class="code-block-copy">Copy</button>
+                </div>
+                <pre><code><span class="code-comment"># Fill all remaining numerical missing values with the column median</span>
+df = df.<span class="code-function">fillna</span>(df.<span class="code-function">median</span>(numeric_only=<span class="code-keyword">True</span>))
+
+<span class="code-function">print</span>(<span class="code-string">f"Missing values remaining: {df.isnull().sum().sum()}"</span>)
+<span class="code-comment"># Output: Missing values remaining: 0</span></code></pre>
+            </div>
+
+            <div class="two-col" style="margin-top: 24px;">
+                <div class="callout callout-success">
+                    <div class="callout-title">✅ Why Median (not Mean)?</div>
+                    <p>Weather data has <strong>outliers</strong> — days with extreme rainfall (200mm+) or pressure drops. The <strong>mean</strong> gets pulled toward these extreme values, giving a skewed estimate. The <strong>median</strong> is the "middle value" and is robust to outliers.</p>
+                    <p style="margin-top: 10px;"><strong>Example:</strong> Rainfall values: [0, 0, 1, 2, 200]. Mean = 40.6 (misleading!). Median = 1 (realistic!).</p>
+                </div>
+                <div class="callout callout-info">
+                    <div class="callout-title">📊 Result</div>
+                    <p>After median imputation: <strong>0 missing values</strong> remain in the entire dataset. Every cell now has a valid number.</p>
+                    <p style="margin-top: 10px;">Final encoded dataset shape: <strong>142,193 rows × 18 columns</strong></p>
+                    <p style="margin-top: 6px;">Target distribution: 0 (No Rain) = 110,316 | 1 (Rain) = 31,877</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step 4: Train-Test Split -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Preprocessing Step 4</span>
+                <h2 class="section-title">Train-Test Split</h2>
+                <p class="section-desc">Divide the data into two sets: one for training models (80%) and one for testing (20%).</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span>Python — Stratified Split</span>
+                    <button class="code-block-copy">Copy</button>
+                </div>
+                <pre><code><span class="code-comment"># Separate features (X) from target (y)</span>
+X = df.<span class="code-function">drop</span>(columns=[<span class="code-string">'RainTomorrow'</span>])  <span class="code-comment"># 17 input features</span>
+y = df[<span class="code-string">'RainTomorrow'</span>]                  <span class="code-comment"># target label (0 or 1)</span>
+
+<span class="code-comment"># Split: 80% train, 20% test</span>
+X_train, X_test, y_train, y_test = <span class="code-function">train_test_split</span>(
+    X, y,
+    test_size=<span class="code-number">0.2</span>,          <span class="code-comment"># 20% for testing</span>
+    random_state=<span class="code-number">42</span>,       <span class="code-comment"># reproducibility</span>
+    stratify=y             <span class="code-comment"># CRUCIAL: maintain class ratio</span>
+)</code></pre>
+            </div>
+
+            <div class="stats-grid" style="margin-top: 24px;">
+                <div class="stat-card">
+                    <div class="stat-value">113,754</div>
+                    <div class="stat-desc">Training Samples (80%)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">28,439</div>
+                    <div class="stat-desc">Testing Samples (20%)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">17</div>
+                    <div class="stat-desc">Input Features</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">1</div>
+                    <div class="stat-desc">Target Variable</div>
+                </div>
+            </div>
+
+            <div class="callout callout-warning" style="margin-top: 24px;">
+                <div class="callout-title">⚠️ What is <code>stratify=y</code> and why is it CRUCIAL?</div>
+                <p>Our dataset is <strong>imbalanced</strong> — 77.5% No Rain vs 22.5% Rain. Without stratification, a random split might give the test set a very different ratio (say 80/20 or 75/25), making evaluation unfair.</p>
+                <p style="margin-top: 8px;"><strong>Stratification guarantees</strong> that both the training set and test set maintain the exact same 77.5% / 22.5% ratio. This ensures our evaluation is fair and representative.</p>
+            </div>
+
+            <div class="callout callout-info">
+                <div class="callout-title">🎲 What is <code>random_state=42</code>?</div>
+                <p>It's a <strong>seed for the random number generator</strong>. It ensures that every time you run the code, you get the exact same train/test split. The number 42 is arbitrary — you could use any number. It's a popular choice (a reference to "The Hitchhiker's Guide to the Galaxy").</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Step 5: Feature Scaling -->
+    <section class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Preprocessing Step 5</span>
+                <h2 class="section-title">Feature Scaling (StandardScaler)</h2>
+                <p class="section-desc">Normalize all features to the same scale so no single feature dominates the model.</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-block-header">
+                    <span>Python — StandardScaler</span>
+                    <button class="code-block-copy">Copy</button>
+                </div>
+                <pre><code><span class="code-keyword">from</span> sklearn.preprocessing <span class="code-keyword">import</span> StandardScaler
+
+scaler = <span class="code-function">StandardScaler</span>()
+
+<span class="code-comment"># fit_transform on training data (learns mean & std, then transforms)</span>
+X_train_scaled = scaler.<span class="code-function">fit_transform</span>(X_train)
+
+<span class="code-comment"># transform test data (uses TRAINING mean & std — no data leakage!)</span>
+X_test_scaled  = scaler.<span class="code-function">transform</span>(X_test)</code></pre>
+            </div>
+
+            <div class="formula-box">
+                z = (x - μ) / σ<br>
+                <small style="color: var(--text-muted);">Where μ = mean, σ = standard deviation (both from training data only)</small>
+            </div>
+
+            <div class="two-col" style="margin-top: 24px;">
+                <div>
+                    <h3>Before Scaling:</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead><tr><th>Feature</th><th>Range</th><th>Mean</th></tr></thead>
+                            <tbody>
+                                <tr><td>Pressure3pm</td><td>980 – 1040</td><td>~1015</td></tr>
+                                <tr><td>Humidity3pm</td><td>0 – 100</td><td>~52</td></tr>
+                                <tr><td>Rainfall</td><td>0 – 371</td><td>~2.3</td></tr>
+                                <tr><td>MaxTemp</td><td>-5 – 48</td><td>~23</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div>
+                    <h3>After Scaling:</h3>
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead><tr><th>Feature</th><th>Range</th><th>Mean</th></tr></thead>
+                            <tbody>
+                                <tr><td>Pressure3pm</td><td>~-4 to +4</td><td>~0</td></tr>
+                                <tr><td>Humidity3pm</td><td>~-3 to +3</td><td>~0</td></tr>
+                                <tr><td>Rainfall</td><td>~-0.3 to +50</td><td>~0</td></tr>
+                                <tr><td>MaxTemp</td><td>~-4 to +4</td><td>~0</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout callout-danger" style="margin-top: 24px;">
+                <div class="callout-title">🚨 Critical: No Data Leakage!</div>
+                <p>Notice we use <code>fit_transform()</code> on the training set but only <code>transform()</code> on the test set. This is because:</p>
+                <ul style="margin-top: 8px; padding-left: 20px;">
+                    <li><code>fit_transform()</code> <strong>learns</strong> the mean (μ) and std (σ) from the training data, then scales it</li>
+                    <li><code>transform()</code> uses the <strong>same training mean & std</strong> to scale the test data</li>
+                    <li>If we fitted on the test data too, the model would indirectly "see" test data statistics during training — this is called <strong>data leakage</strong> and gives falsely high accuracy!</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Summary -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Summary</span>
+                <h2 class="section-title">Preprocessing Pipeline Complete!</h2>
+            </div>
+
+            <div class="pipeline-flow">
+                <div class="pipeline-step">
+                    <div class="pipeline-icon">📥</div>
+                    <div class="pipeline-label">Raw Data</div>
+                    <div class="pipeline-detail">145,460 × 23</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="pipeline-icon">🗑️</div>
+                    <div class="pipeline-label">Drop Columns</div>
+                    <div class="pipeline-detail">Remove 6 columns</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="pipeline-icon">🔢</div>
+                    <div class="pipeline-label">Encode</div>
+                    <div class="pipeline-detail">Text → Numbers</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="pipeline-icon">🩹</div>
+                    <div class="pipeline-label">Impute</div>
+                    <div class="pipeline-detail">Median fill</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step">
+                    <div class="pipeline-icon">✂️</div>
+                    <div class="pipeline-label">Split</div>
+                    <div class="pipeline-detail">80/20 stratified</div>
+                </div>
+                <div class="pipeline-arrow">→</div>
+                <div class="pipeline-step highlight-step">
+                    <div class="pipeline-icon">⚖️</div>
+                    <div class="pipeline-label">Scale</div>
+                    <div class="pipeline-detail">StandardScaler</div>
+                </div>
+            </div>
+
+            <div class="callout callout-success" style="margin-top: 32px;">
+                <div class="callout-title">✅ Data is Ready for Models!</div>
+                <p>After all preprocessing steps, we have <strong>113,754 training samples</strong> and <strong>28,439 test samples</strong>, each with <strong>17 scaled numerical features</strong> and <strong>0 missing values</strong>. The data is now ready to feed into Decision Tree, KNN, and ANN models.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="logo-icon">🌧️</span>
+                    <span class="logo-text">RainPredict<span class="logo-accent">AU</span></span>
+                    <p>Machine Learning Fundamentals — Final Project</p>
+                </div>
+                <div class="footer-nav">
+                    <h4>Week 1 Pages</h4>
+                    <ul>
+                        <li><a href="week1-overview.html">Week 1 Overview</a></li>
+                        <li><a href="week1-dataset.html">Dataset Details</a></li>
+                        <li><a href="week1-eda.html">Exploratory Data Analysis</a></li>
+                        <li><a href="week1-preprocessing.html">Data Preprocessing</a></li>
+                        <li><a href="week1-models.html">Models & Training</a></li>
+                        <li><a href="week1-results.html">Results & Comparison</a></li>
+                    </ul>
+                </div>
+                <div class="footer-nav">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="glossary.html">ML Glossary</a></li>
+                        <li><a href="index.html">Home</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 FA23-BSCS-026 & FA23-BSCS-032 | Institute for Arts and Culture | Dr. Shazia Saqib</p>
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>

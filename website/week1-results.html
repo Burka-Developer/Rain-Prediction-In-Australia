@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results & Comparison — Rain Prediction in Australia</title>
+    <meta name="description" content="Complete model comparison: Decision Tree vs KNN vs ANN. Accuracy, precision, recall, F1-score analysis. Feature importance and prediction demo.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <nav class="navbar" id="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="nav-logo"><span class="logo-icon">🌧️</span><span class="logo-text">RainPredict<span class="logo-accent">AU</span></span></a>
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="week1-overview.html" class="nav-link">Week 1</a></li>
+                <li><a href="week1-dataset.html" class="nav-link">Dataset</a></li>
+                <li><a href="week1-eda.html" class="nav-link">EDA</a></li>
+                <li><a href="week1-preprocessing.html" class="nav-link">Preprocessing</a></li>
+                <li><a href="week1-models.html" class="nav-link">Models</a></li>
+                <li><a href="week1-results.html" class="nav-link active">Results</a></li>
+                <li><a href="glossary.html" class="nav-link">Glossary</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="page-hero">
+        <div class="container">
+            <span class="section-tag">Final Analysis</span>
+            <h1 class="section-title">Results & Model Comparison</h1>
+            <p class="section-desc">Side-by-side comparison of all three models, feature importance analysis, and what it all means.</p>
+        </div>
+    </header>
+
+    <!-- Model Comparison Table -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Head-to-Head</span>
+                <h2 class="section-title">Model Performance Comparison</h2>
+                <p class="section-desc">All three models evaluated on the same 28,439 test samples.</p>
+            </div>
+
+            <div class="data-table-wrapper">
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Model</th>
+                            <th>Accuracy</th>
+                            <th>Precision (Rain)</th>
+                            <th>Recall (Rain)</th>
+                            <th>F1-Score (Rain)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="text-align: left; font-weight: 600;">🌳 Decision Tree (depth=10)</td>
+                            <td>83.84%</td>
+                            <td>70.54%</td>
+                            <td>47.89%</td>
+                            <td>57.05%</td>
+                        </tr>
+                        <tr>
+                            <td style="text-align: left; font-weight: 600;">📍 KNN (k=7)</td>
+                            <td>83.84%</td>
+                            <td>70.50%</td>
+                            <td>47.95%</td>
+                            <td>57.08%</td>
+                        </tr>
+                        <tr style="background: rgba(0, 230, 118, 0.05);">
+                            <td style="text-align: left; font-weight: 600;">🧠 ANN (Deep Learning) ⭐</td>
+                            <td class="best">85.18%</td>
+                            <td class="best">75.92%</td>
+                            <td class="best">49.65%</td>
+                            <td class="best">60.03%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="callout callout-success" style="margin-top: 24px;">
+                <div class="callout-title">🏆 Winner: ANN (Artificial Neural Network)</div>
+                <p>The ANN outperforms both baseline models across <strong>all four metrics</strong>. It achieves <strong>85.18% accuracy</strong> (+1.34%), <strong>75.92% precision</strong> (+5.4%), and an <strong>F1-score of 60.03%</strong> (+2.95%).</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Visual Metric Comparison -->
+    <section class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Visual Comparison</span>
+                <h2 class="section-title">Metric-by-Metric Breakdown</h2>
+            </div>
+
+            <!-- Accuracy -->
+            <h3 style="margin-bottom: 12px;">📊 Accuracy — "Overall, how often is the model correct?"</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🌳 Decision Tree</span><span>83.84%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill" style="width: 83.84%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>📍 KNN</span><span>83.84%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill" style="width: 83.84%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🧠 ANN ⭐</span><span>85.18%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill green" style="width: 85.18%;"></div></div>
+            </div>
+
+            <!-- Precision -->
+            <h3 style="margin: 32px 0 12px;">🎯 Precision — "When it predicts Rain, how often is it right?"</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🌳 Decision Tree</span><span>70.54%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill" style="width: 70.54%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>📍 KNN</span><span>70.50%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill" style="width: 70.50%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🧠 ANN ⭐</span><span>75.92%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill green" style="width: 75.92%;"></div></div>
+            </div>
+
+            <!-- Recall -->
+            <h3 style="margin: 32px 0 12px;">🔍 Recall — "Of all actual rain days, how many did it catch?"</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🌳 Decision Tree</span><span>47.89%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill orange" style="width: 47.89%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>📍 KNN</span><span>47.95%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill orange" style="width: 47.95%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🧠 ANN ⭐</span><span>49.65%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill gold" style="width: 49.65%;"></div></div>
+            </div>
+
+            <!-- F1 -->
+            <h3 style="margin: 32px 0 12px;">⚖️ F1-Score — "Best balance of precision & recall"</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🌳 Decision Tree</span><span>57.05%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill" style="width: 57.05%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>📍 KNN</span><span>57.08%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill" style="width: 57.08%;"></div></div>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar-label"><span>🧠 ANN ⭐</span><span>60.03%</span></div>
+                <div class="progress-bar"><div class="progress-bar-fill green" style="width: 60.03%;"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Understanding the Metrics -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Understand the Numbers</span>
+                <h2 class="section-title">What Do These Metrics Actually Mean?</h2>
+            </div>
+
+            <div class="info-cards">
+                <div class="info-card">
+                    <div class="card-icon">📊</div>
+                    <h3>Accuracy (85.18%)</h3>
+                    <p>"Out of all 28,439 predictions, 85.18% were correct." Simple but can be <strong>misleading</strong> with imbalanced data — a model that always says "No Rain" would get 77.5% accuracy!</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Precision (75.92%)</h3>
+                    <p>"When the ANN says it will rain, it's right 75.92% of the time." This means <strong>few false alarms</strong> — you can trust its rain predictions.</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon">🔍</div>
+                    <h3>Recall (49.65%)</h3>
+                    <p>"The ANN catches 49.65% of actual rain events." It <strong>misses about half</strong> the rain days — the main weakness caused by class imbalance making the model conservative.</p>
+                </div>
+                <div class="info-card">
+                    <div class="card-icon">⚖️</div>
+                    <h3>F1-Score (60.03%)</h3>
+                    <p>The <strong>harmonic mean</strong> of precision and recall. F1 = 2 × (P × R) / (P + R). It balances both concerns — you want this to be high. The ANN's F1 is the best.</p>
+                </div>
+            </div>
+
+            <div class="formula-box" style="margin-top: 24px;">
+                F1 = 2 × (Precision × Recall) / (Precision + Recall) = 2 × (0.7592 × 0.4965) / (0.7592 + 0.4965) = <strong>0.6003</strong>
+            </div>
+        </div>
+    </section>
+
+    <!-- Precision vs Recall Tradeoff -->
+    <section class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Key Insight</span>
+                <h2 class="section-title">Why Is Precision >> Recall?</h2>
+            </div>
+            <div class="two-col">
+                <div>
+                    <div class="callout callout-warning">
+                        <div class="callout-title">⚠️ The Class Imbalance Effect</div>
+                        <p>Our data has <strong>77.5% "No Rain"</strong> and only <strong>22.5% "Rain"</strong>. Because dry days vastly outnumber rainy days, the model learns that "No Rain" is the safe default.</p>
+                        <p style="margin-top: 10px;">Think of it like a student who notices that on 4 out of 5 exam questions, the answer is "C". They'll start guessing "C" more often — and they'd often be right! But they'd miss many non-C answers.</p>
+                    </div>
+                </div>
+                <div>
+                    <div class="callout callout-info">
+                        <div class="callout-title">💡 How to Fix This (Advanced)</div>
+                        <ul style="margin-top: 8px; padding-left: 20px; line-height: 2;">
+                            <li>Lower the decision threshold from 0.5 to 0.35 (more rain predictions, higher recall)</li>
+                            <li>Use class weights to penalize missing rain events more</li>
+                            <li>Oversample rain days (SMOTE technique)</li>
+                            <li>Undersample dry days</li>
+                        </ul>
+                        <p style="margin-top: 8px; font-size: 0.85rem; color: var(--text-muted);">These are potential improvements for future work — not implemented in the current project.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Importance -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Feature Analysis</span>
+                <h2 class="section-title">Which Weather Features Matter Most?</h2>
+                <p class="section-desc">Using the Decision Tree's feature importance scores to understand what drives rain predictions.</p>
+            </div>
+
+            <!-- Top 5 Features -->
+            <div class="feature-cards">
+                <div class="feature-card" style="border-color: var(--accent-gold);">
+                    <h4>🥇 Humidity3pm — <span style="color: var(--accent-gold);">59.75%</span></h4>
+                    <p>Afternoon humidity is the <strong>#1 predictor</strong>, carrying nearly 60% of the weight! High humidity in the afternoon means moisture is building up in the atmosphere, making rain very likely.</p>
+                    <div class="progress-bar-container" style="margin-top: 12px;">
+                        <div class="progress-bar"><div class="progress-bar-fill gold" style="width: 100%;"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h4>🥈 WindGustSpeed — <span style="color: var(--accent-blue);">10.45%</span></h4>
+                    <p>Strong wind gusts indicate active weather systems — low-pressure fronts that bring storms and precipitation.</p>
+                    <div class="progress-bar-container" style="margin-top: 12px;">
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 17.5%;"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h4>🥉 Pressure3pm — <span style="color: var(--accent-blue);">7.11%</span></h4>
+                    <p>Low barometric pressure is a classic sign of incoming rain. Meteorologists have used this relationship for centuries.</p>
+                    <div class="progress-bar-container" style="margin-top: 12px;">
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 11.9%;"></div></div>
+                    </div>
+                </div>
+                <div class="feature-card">
+                    <h4>4️⃣ RainToday — <span style="color: var(--accent-blue);">3.50%</span></h4>
+                    <p>Weather persistence: if it rained today, there's a higher chance it'll rain tomorrow too. Weather patterns tend to persist.</p>
+                    <div class="progress-bar-container" style="margin-top: 12px;">
+                        <div class="progress-bar"><div class="progress-bar-fill" style="width: 5.9%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="callout callout-success" style="margin-top: 24px;">
+                <div class="callout-title">🌤️ The Physical Intuition</div>
+                <p>The model's findings align perfectly with meteorological science: <strong>humidity, wind, and pressure</strong> are the three pillars of weather prediction. The fact that the ML model independently discovered this from data alone (without being told any meteorology) is a powerful validation of the approach.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prediction Demo -->
+    <section class="section section-dark">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Live Demo</span>
+                <h2 class="section-title">Prediction Demo</h2>
+                <p class="section-desc">Testing the trained ANN on individual weather records.</p>
+            </div>
+
+            <div class="two-col">
+                <div class="metric-card" style="border-color: var(--accent-green); text-align: left; padding: 28px;">
+                    <div class="metric-name" style="text-align: left; margin-bottom: 12px;">Sample 1 — Actual Label: RAIN ☔</div>
+                    <h3 style="font-size: 1.3rem; color: var(--accent-green);">✅ Prediction: RAIN tomorrow</h3>
+                    <p style="margin-top: 8px; color: var(--text-secondary);">Confidence: <strong style="color: var(--accent-green);">70.6%</strong></p>
+                    <p style="margin-top: 4px; font-size: 0.85rem; color: var(--text-muted);">The model correctly identifies this rainy day with good confidence.</p>
+                </div>
+                <div class="metric-card" style="border-color: var(--accent-blue); text-align: left; padding: 28px;">
+                    <div class="metric-name" style="text-align: left; margin-bottom: 12px;">Sample 2 — Actual Label: NO RAIN ☀️</div>
+                    <h3 style="font-size: 1.3rem; color: var(--accent-blue);">✅ Prediction: NO RAIN tomorrow</h3>
+                    <p style="margin-top: 8px; color: var(--text-secondary);">Confidence: <strong style="color: var(--accent-blue);">82.6%</strong></p>
+                    <p style="margin-top: 4px; font-size: 0.85rem; color: var(--text-muted);">The model correctly identifies this dry day with high confidence.</p>
+                </div>
+            </div>
+
+            <div class="code-block" style="margin-top: 24px;">
+                <div class="code-block-header">
+                    <span>Python — Prediction Function</span>
+                    <button class="code-block-copy">Copy</button>
+                </div>
+                <pre><code><span class="code-keyword">def</span> <span class="code-function">predict_rain</span>(sample_row):
+    <span class="code-comment">"""Predicts whether it will rain tomorrow."""</span>
+    scaled = scaler.<span class="code-function">transform</span>(sample_row)        <span class="code-comment"># Scale input</span>
+    prob   = ann_model.<span class="code-function">predict</span>(scaled)[<span class="code-number">0</span>][<span class="code-number">0</span>]    <span class="code-comment"># Get probability</span>
+    label  = <span class="code-string">"RAIN tomorrow"</span> <span class="code-keyword">if</span> prob > <span class="code-number">0.5</span> <span class="code-keyword">else</span> <span class="code-string">"NO RAIN tomorrow"</span>
+    conf   = prob <span class="code-keyword">if</span> prob > <span class="code-number">0.5</span> <span class="code-keyword">else</span> (<span class="code-number">1</span> - prob)
+    <span class="code-function">print</span>(<span class="code-string">f"Prediction: {label}"</span>)
+    <span class="code-function">print</span>(<span class="code-string">f"Confidence: {conf:.1%}"</span>)</code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final Summary -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <span class="section-tag">Final Summary</span>
+                <h2 class="section-title">Key Takeaways</h2>
+            </div>
+
+            <div class="feature-cards">
+                <div class="feature-card">
+                    <h4>🏆 Best Model</h4>
+                    <p>The <strong>ANN (Artificial Neural Network)</strong> wins across all metrics. Its ability to learn complex, non-linear feature interactions gives it an edge over simpler algorithms.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📊 Key Feature</h4>
+                    <p><strong>Humidity3pm</strong> is the dominant predictor (59.75% importance). Afternoon humidity is the strongest indicator of rain the next day — this aligns with meteorological science.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>⚖️ Imbalance Challenge</h4>
+                    <p>Class imbalance (77.5% vs 22.5%) causes all models to have <strong>higher precision than recall</strong>. Future work could address this with SMOTE, class weights, or threshold tuning.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>💾 Saved Outputs</h4>
+                    <p>Model saved as <code>rain_prediction_ann.h5</code> and comparison results saved as <code>model_comparison_results.csv</code> for future deployment and analysis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="logo-icon">🌧️</span>
+                    <span class="logo-text">RainPredict<span class="logo-accent">AU</span></span>
+                    <p>Machine Learning Fundamentals — Final Project</p>
+                </div>
+                <div class="footer-nav">
+                    <h4>Week 1 Pages</h4>
+                    <ul>
+                        <li><a href="week1-overview.html">Week 1 Overview</a></li>
+                        <li><a href="week1-dataset.html">Dataset Details</a></li>
+                        <li><a href="week1-eda.html">Exploratory Data Analysis</a></li>
+                        <li><a href="week1-preprocessing.html">Data Preprocessing</a></li>
+                        <li><a href="week1-models.html">Models & Training</a></li>
+                        <li><a href="week1-results.html">Results & Comparison</a></li>
+                    </ul>
+                </div>
+                <div class="footer-nav">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="glossary.html">ML Glossary</a></li>
+                        <li><a href="index.html">Home</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 FA23-BSCS-026 & FA23-BSCS-032 | Institute for Arts and Culture | Dr. Shazia Saqib</p>
+            </div>
+        </div>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>
